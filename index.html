@@ -239,6 +239,21 @@ function clearHighlights() {
   currentCardNum = null;
 }
 
+function setupRetry(audio, url) {
+  let retried = false;
+  audio.addEventListener("error", () => {
+    if (!retried) {
+      retried = true;
+      audio.src = url + "?r=" + Date.now();
+      audio.load();
+      const p = audio.play();
+      if (p) p.catch(() => stopAll());
+    } else {
+      stopAll();
+    }
+  });
+}
+
 function highlightWord(t) {
   if (!currentWords || !currentCardNum) return;
   let active = -1;
@@ -257,7 +272,7 @@ function highlightWord(t) {
 
 function playLine(n, btn) {
   stopAll();
-  const audio = new Audio(AUDIO_DATA[n]);
+  const audio = new Audio(AUDIO_DATA[n]); setupRetry(audio, AUDIO_DATA[n]);
   audio.playbackRate = slowMode ? 0.75 : 1.0;
   currentAudio = audio;
   currentWords = WORD_DATA[n] || null;
@@ -284,7 +299,6 @@ function playLine(n, btn) {
       celebrate();
     }
   };
-  audio.onerror = () => stopAll();
   audio.play();
 }
 
@@ -362,7 +376,7 @@ function playLineSlow(n, btn) {
 
 function playZh(n, btn) {
   stopAll();
-  const audio = new Audio(AUDIO_DATA_ZH[n]);
+  const audio = new Audio(AUDIO_DATA_ZH[n]); setupRetry(audio, AUDIO_DATA_ZH[n]);
   currentAudio = audio;
   if (btn) btn.classList.add("playing");
   const card = document.getElementById("card-" + n);
@@ -375,13 +389,12 @@ function playZh(n, btn) {
     document.querySelectorAll(".btn.playing, .line-card.playing")
       .forEach(el => el.classList.remove("playing"));
   };
-  audio.onerror = () => stopAll();
   audio.play();
 }
 
 function playAct(n, btn) {
   stopAll();
-  const audio = new Audio(ACT_AUDIO[n]);
+  const audio = new Audio(ACT_AUDIO[n]); setupRetry(audio, ACT_AUDIO[n]);
   currentAudio = audio;
   if (btn) btn.classList.add("playing");
   const card = document.getElementById("card-" + n);
@@ -394,7 +407,6 @@ function playAct(n, btn) {
     document.querySelectorAll(".act-play.playing, .line-card.playing")
       .forEach(el => el.classList.remove("playing"));
   };
-  audio.onerror = () => stopAll();
   audio.play();
 }
 
