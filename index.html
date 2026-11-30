@@ -101,6 +101,12 @@
     line-height: 1.5;
   }
   .act b { white-space: nowrap; }
+  .act-play {
+    border: none; background: var(--card); color: var(--blue);
+    font-size: 20px; cursor: pointer;
+    border-radius: 10px; padding: 2px 8px; flex-shrink: 0;
+  }
+  .act-play.playing { background: var(--blue); }
   .act-zh { display: block; font-size: 16px; font-weight: 500; color: var(--ink); }
   .act-en { display: block; font-size: 13px; font-style: italic; color: var(--muted); margin-top: 3px; }
   .chinese { margin-top: 8px; font-size: 15px; color: var(--muted); }
@@ -333,7 +339,7 @@ function render() {
           <span class="num">${line.n}</span>${tag}
         </div>
         <div class="english">${wordSpans(line.n)}</div>
-        <div class="act"><b>🎬 动作</b><span style="flex:1"><span class="act-zh">${ACTS[line.n].zh}</span><span class="act-en">${ACTS[line.n].en}</span></span></div>
+        <div class="act"><b>🎬 动作</b><button class="act-play" id="actbtn-${line.n}" onclick="playAct(${line.n}, this)">🔊</button><span style="flex:1"><span class="act-zh">${ACTS[line.n].zh}</span><span class="act-en">${ACTS[line.n].en}</span></span></div>
         <div class="chinese">${line.zh}</div>
         <div class="btn-row">
           <button class="btn btn-play" id="btn-${line.n}" onclick="playLine(${line.n}, this)">▶ 听读</button>
@@ -373,8 +379,28 @@ function playZh(n, btn) {
   audio.play();
 }
 
+function playAct(n, btn) {
+  stopAll();
+  const audio = new Audio(ACT_AUDIO[n]);
+  currentAudio = audio;
+  if (btn) btn.classList.add("playing");
+  const card = document.getElementById("card-" + n);
+  if (card) {
+    card.classList.add("playing");
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  audio.onended = () => {
+    audio.pause(); currentAudio = null;
+    document.querySelectorAll(".act-play.playing, .line-card.playing")
+      .forEach(el => el.classList.remove("playing"));
+  };
+  audio.onerror = () => stopAll();
+  audio.play();
+}
+
 const AUDIO_DATA = {"1": "audio/01.mp3", "2": "audio/02.mp3", "3": "audio/03.mp3", "4": "audio/04.mp3", "5": "audio/05.mp3", "6": "audio/06.mp3", "7": "audio/07.mp3", "8": "audio/08.mp3", "9": "audio/09.mp3", "10": "audio/10.mp3", "11": "audio/11.mp3", "12": "audio/12.mp3", "13": "audio/13.mp3", "14": "audio/14.mp3", "15": "audio/15.mp3"};
 const AUDIO_DATA_ZH = {"1": "audio/zh/01.mp3", "2": "audio/zh/02.mp3", "3": "audio/zh/03.mp3", "4": "audio/zh/04.mp3", "5": "audio/zh/05.mp3", "6": "audio/zh/06.mp3", "7": "audio/zh/07.mp3", "8": "audio/zh/08.mp3", "9": "audio/zh/09.mp3", "10": "audio/zh/10.mp3", "11": "audio/zh/11.mp3", "12": "audio/zh/12.mp3", "13": "audio/zh/13.mp3", "14": "audio/zh/14.mp3", "15": "audio/zh/15.mp3"};
+const ACT_AUDIO = {"1": "audio/act/01.mp3", "2": "audio/act/02.mp3", "3": "audio/act/03.mp3", "4": "audio/act/04.mp3", "5": "audio/act/05.mp3", "6": "audio/act/06.mp3", "7": "audio/act/07.mp3", "8": "audio/act/08.mp3", "9": "audio/act/09.mp3", "10": "audio/act/10.mp3", "11": "audio/act/11.mp3", "12": "audio/act/12.mp3", "13": "audio/act/13.mp3", "14": "audio/act/14.mp3", "15": "audio/act/15.mp3"};
 
 render();
 document.getElementById("speedBtn").textContent = slowMode ? "🐢 慢速（已开）" : "🐢 慢速";
