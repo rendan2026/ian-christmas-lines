@@ -209,6 +209,7 @@ let slowMode = localStorage.getItem(SPEED_KEY) === "slow";
 let currentAudio = null;
 let currentWords = null;
 let currentCardNum = null;
+let currentKey = null;
 let sceneQueue = [];
 
 function saveDone() { localStorage.setItem(DONE_KEY, JSON.stringify([...done])); updateProgress(); }
@@ -226,6 +227,7 @@ function toggleSpeed() {
 
 function stopAll() {
   if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  currentKey = null;
   sceneQueue = [];
   document.querySelectorAll(".line-card.playing, .scene-play.playing, .btn.playing")
     .forEach(el => el.classList.remove("playing"));
@@ -271,6 +273,10 @@ function highlightWord(t) {
 }
 
 function playLine(n, btn) {
+  if (currentKey === "en" + n && currentAudio && !currentAudio.paused) {
+    currentAudio.currentTime = 0;
+    return;
+  }
   stopAll();
   const audio = new Audio(AUDIO_DATA[n]); setupRetry(audio, AUDIO_DATA[n]);
   audio.playbackRate = slowMode ? 0.75 : 1.0;
@@ -283,6 +289,7 @@ function playLine(n, btn) {
     card.classList.add("playing");
     card.scrollIntoView({ behavior: "smooth", block: "center" });
   }
+  currentKey = "en" + n;
   audio.ontimeupdate = () => highlightWord(audio.currentTime);
   audio.onended = () => {
     highlightWord(999);
@@ -299,7 +306,7 @@ function playLine(n, btn) {
       celebrate();
     }
   };
-  audio.play();
+  const _pp = audio.play(); if (_pp) _pp.catch(() => stopAll());
 }
 
 function playScene(sceneIdx, btn) {
@@ -375,6 +382,10 @@ function playLineSlow(n, btn) {
 }
 
 function playZh(n, btn) {
+  if (currentKey === "zh" + n && currentAudio && !currentAudio.paused) {
+    currentAudio.currentTime = 0;
+    return;
+  }
   stopAll();
   const audio = new Audio(AUDIO_DATA_ZH[n]); setupRetry(audio, AUDIO_DATA_ZH[n]);
   currentAudio = audio;
@@ -389,10 +400,15 @@ function playZh(n, btn) {
     document.querySelectorAll(".btn.playing, .line-card.playing")
       .forEach(el => el.classList.remove("playing"));
   };
-  audio.play();
+  currentKey = "zh" + n;
+  const _pp = audio.play(); if (_pp) _pp.catch(() => stopAll());
 }
 
 function playAct(n, btn) {
+  if (currentKey === "act" + n && currentAudio && !currentAudio.paused) {
+    currentAudio.currentTime = 0;
+    return;
+  }
   stopAll();
   const audio = new Audio(ACT_AUDIO[n]); setupRetry(audio, ACT_AUDIO[n]);
   currentAudio = audio;
@@ -407,7 +423,8 @@ function playAct(n, btn) {
     document.querySelectorAll(".act-play.playing, .line-card.playing")
       .forEach(el => el.classList.remove("playing"));
   };
-  audio.play();
+  currentKey = "act" + n;
+  const _pp = audio.play(); if (_pp) _pp.catch(() => stopAll());
 }
 
 const AUDIO_DATA = {"1": "audio/01.mp3", "2": "audio/02.mp3", "3": "audio/03.mp3", "4": "audio/04.mp3", "5": "audio/05.mp3", "6": "audio/06.mp3", "7": "audio/07.mp3", "8": "audio/08.mp3", "9": "audio/09.mp3", "10": "audio/10.mp3", "11": "audio/11.mp3", "12": "audio/12.mp3", "13": "audio/13.mp3", "14": "audio/14.mp3", "15": "audio/15.mp3"};
